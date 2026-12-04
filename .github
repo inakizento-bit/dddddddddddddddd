@@ -1,0 +1,32 @@
+name: Build LoL Optimizer
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restaurar
+        run: dotnet restore
+
+      - name: Pruebas
+        run: dotnet test tests/LolOptimizer.Tests -c Release --no-restore
+
+      - name: Publicar ejecutable
+        run: >
+          dotnet publish src/LolOptimizer.App -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist
+
+      - name: Subir ejecutable
+        uses: actions/upload-artifact@v4
+        with:
+          name: LolOptimizer-win-x64
+          path: dist/LolOptimizer.exe
